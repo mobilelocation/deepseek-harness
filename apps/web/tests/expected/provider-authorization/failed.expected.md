@@ -1,0 +1,4 @@
+- text: Account sign-in (OAuth)
+- status
+- alert: Sign-in failed. Check your connection and try again.
+- button "Sign in"

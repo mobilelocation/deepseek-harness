@@ -312,12 +312,27 @@ function piAiNamespaceWith(provider: string, profile: { [key: string]: JsonValue
 function renderPiAiEditor(
   provider: string,
   namespace: SettingsNamespaceView,
-  facts: Pick<ProviderEditorProps, 'defaultBaseURL' | 'baseURLEnv' | 'nativeAuth' | 'credential' | 'credentialChecks'> = {},
+  facts: Pick<ProviderEditorProps, 'defaultBaseURL' | 'baseURLEnv' | 'nativeAuth' | 'authorization' | 'credential' | 'credentialChecks'> = {},
 ): void {
   render(<ProviderEditor provider={provider} displayName={provider}
     namespace={namespace} settingsPath={['providers', provider]} schema={settingsSchema}
     operations={operationsWith(scriptedFace().face)} t={t} readOnly={false} onClose={vi.fn()} {...facts} />)
 }
+
+it('offers registered provider sign-in inside the keyless Models editor', async () => {
+  const operations = operationsWith(scriptedFace().face)
+  render(<ProviderEditor provider="github-copilot" displayName="GitHub Copilot"
+    namespace={piAiNamespaceWith('github-copilot', {})} settingsPath={['providers', 'github-copilot']}
+    schema={settingsSchema} operations={{ ...operations,
+      describeAuthorization: async () => ({ available: true, configured: false, inFlight: false }),
+      async *authorize() { yield { type: 'settled', status: 'authorized' } },
+    }} nativeAuth={{ env: [], oauth: true }} authorization={{ available: true, configured: false, inFlight: false }}
+    t={t} readOnly={false} onClose={vi.fn()} />)
+  expect(await screen.findByRole('button', { name: en.oauthSignIn })).toBeTruthy()
+  expect(screen.queryByLabelText(en.keyInput)).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: en.oauthSignIn }))
+  expect(await screen.findByText(en.oauthSignedIn)).toBeTruthy()
+})
 
 /** Hover the key label's help button and read its tooltip; null when the label has no button. */
 function authHelpText(): string | null {
@@ -3009,6 +3024,16 @@ it('refreshes a blank editor from saved credentials to environment detection wit
   expect(screen.getByText(en.keyFallbackDetected.replace('{hint}', 'OPENAI_API_KEY'))).toBeTruthy()
   expect(screen.queryByText(/^API key source:/)).toBeNull()
   expect(face.credentials.describe).toHaveBeenCalledTimes(reads + 1)
+})
+
+it('does not request a missing environment key after account sign-in', () => {
+  renderPiAiEditor('github-copilot', piAiNamespaceWith('github-copilot', {}), {
+    nativeAuth: { env: ['COPILOT_GITHUB_TOKEN'], oauth: true },
+    authorization: { available: true, configured: true, inFlight: false },
+    credentialChecks: { COPILOT_GITHUB_TOKEN: { configured: false, writable: true } },
+  })
+  expect(screen.getByText(en.oauthSignedIn)).toBeTruthy()
+  expect(screen.queryByText(en.keyFallbackMissing.replace('{hint}', 'COPILOT_GITHUB_TOKEN'))).toBeNull()
 })
 
 it('keeps an OAuth-only provider on its native authentication path', () => {

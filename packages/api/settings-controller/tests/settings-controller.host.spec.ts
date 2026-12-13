@@ -28,7 +28,9 @@ describe('settings Remote', () => {
     await ctx.plugin(SettingsController)
     const models = ctx.modelController
     expect(models.typertRemote.namespace).toBe('models')
-    expect(remoteMethods(models).map(method => method.method).sort()).toEqual(['catalog', 'initializeDefaultModel'])
+    expect(remoteMethods(models).map(method => method.method).sort()).toEqual([
+      'answerAuthorization', 'authorize', 'catalog', 'describeAuthorization', 'initializeDefaultModel',
+    ])
     expect(await models.catalog()).toEqual({
       default: ctx.agentDefaultModel.currentSelection(), groups: [], failures: [], routableProviders: [],
     })

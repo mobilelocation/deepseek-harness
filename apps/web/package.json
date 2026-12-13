@@ -31,7 +31,9 @@
   },
   "license": "MIT",
   "devDependencies": {
+    "@deepseek-ai/dsh-authorization": "workspace:*",
     "@deepseek-ai/dsh-brand": "workspace:*",
+    "@deepseek-ai/dsh-credentials": "workspace:*",
     "@deepseek-ai/dsh-device-hub": "workspace:*",
     "zod": "4.6.6",
     "@deepseek-ai/cordis": "workspace:~",

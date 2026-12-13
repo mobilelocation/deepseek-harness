@@ -2,6 +2,19 @@
 
 /** English strings (the key-set source of truth for this pair). */
 export const en = {
+  oauthTitle: 'Account sign-in (OAuth)',
+  oauthSignIn: 'Sign in',
+  oauthSignInAgain: 'Sign in again',
+  oauthSignedIn: 'Signed in. The credential is saved on the host.',
+  oauthWaiting: 'Waiting for sign-in…',
+  oauthCancel: 'Cancel sign-in',
+  oauthCancelled: 'Sign-in cancelled. You can try again.',
+  oauthFailed: 'Sign-in failed. Check your connection and try again.',
+  oauthReadFailed: 'Could not check sign-in status. Try again.',
+  oauthAnswerFailed: 'Could not submit the answer. Try again or cancel sign-in.',
+  oauthOpenPage: 'Open verification page',
+  oauthContinue: 'Continue',
+  oauthBusy: 'Sign-in is already running in another window.',
   nav: 'Models',
   deepSeekAccount: 'DeepSeek Account',
   title: 'Models',
@@ -183,6 +196,19 @@ export type ModelsKey = keyof typeof en
 
 /** Chinese strings (same keys as {@link en}). */
 export const zh: { [Key in keyof typeof en]: string } = {
+  oauthTitle: '账户登录（OAuth）',
+  oauthSignIn: '登录',
+  oauthSignInAgain: '重新登录',
+  oauthSignedIn: '已登录，凭证已保存在主机上',
+  oauthWaiting: '正在等待登录…',
+  oauthCancel: '取消登录',
+  oauthCancelled: '已取消登录，可以重试',
+  oauthFailed: '登录失败，请检查网络连接后重试',
+  oauthReadFailed: '无法检查登录状态，请重试',
+  oauthAnswerFailed: '无法提交回答，请重试或取消登录',
+  oauthOpenPage: '打开验证页面',
+  oauthContinue: '继续',
+  oauthBusy: '另一个窗口正在登录',
   nav: '模型',
   deepSeekAccount: 'DeepSeek 账号',
   title: '模型',
@@ -361,6 +387,19 @@ export const zh: { [Key in keyof typeof en]: string } = {
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
+  oauthTitle: 'アカウントでログイン（OAuth）',
+  oauthSignIn: 'ログイン',
+  oauthSignInAgain: '再ログイン',
+  oauthSignedIn: 'ログイン済みです。認証情報はホストに保存されています。',
+  oauthWaiting: 'ログインを待っています…',
+  oauthCancel: 'ログインをキャンセル',
+  oauthCancelled: 'ログインをキャンセルしました。再試行できます。',
+  oauthFailed: 'ログインに失敗しました。接続を確認して再試行してください。',
+  oauthReadFailed: 'ログイン状態を確認できませんでした。再試行してください。',
+  oauthAnswerFailed: '回答を送信できませんでした。再試行するかログインをキャンセルしてください。',
+  oauthOpenPage: '認証ページを開く',
+  oauthContinue: '続行',
+  oauthBusy: '別のウィンドウでログイン中です。',
   'nav': 'モデル',
   'deepSeekAccount': 'DeepSeekアカウント',
   'title': 'モデル',
@@ -539,6 +578,19 @@ export const ja = {
 
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
+  oauthTitle: 'Inicio de sesión (OAuth)',
+  oauthSignIn: 'Iniciar sesión',
+  oauthSignInAgain: 'Volver a iniciar sesión',
+  oauthSignedIn: 'Sesión iniciada. La credencial se guarda en el host.',
+  oauthWaiting: 'Esperando el inicio de sesión…',
+  oauthCancel: 'Cancelar inicio de sesión',
+  oauthCancelled: 'Inicio de sesión cancelado. Puedes volver a intentarlo.',
+  oauthFailed: 'No se pudo iniciar sesión. Revisa la conexión e inténtalo de nuevo.',
+  oauthReadFailed: 'No se pudo comprobar la sesión. Inténtalo de nuevo.',
+  oauthAnswerFailed: 'No se pudo enviar la respuesta. Reintenta o cancela el inicio de sesión.',
+  oauthOpenPage: 'Abrir página de verificación',
+  oauthContinue: 'Continuar',
+  oauthBusy: 'Ya se está iniciando sesión en otra ventana.',
   nav: 'Modelos',
   deepSeekAccount: 'Cuenta DeepSeek',
   title: 'Modelos',
@@ -717,6 +769,19 @@ export const es = {
 
 /** French dictionary, checked against the English keys. */
 export const fr = {
+  oauthTitle: 'Connexion au compte (OAuth)',
+  oauthSignIn: 'Se connecter',
+  oauthSignInAgain: 'Se reconnecter',
+  oauthSignedIn: 'Connecté. Les identifiants sont enregistrés sur le serveur hôte.',
+  oauthWaiting: 'En attente de connexion…',
+  oauthCancel: 'Annuler la connexion',
+  oauthCancelled: 'Connexion annulée. Vous pouvez réessayer.',
+  oauthFailed: 'Échec de la connexion. Vérifiez le réseau et réessayez.',
+  oauthReadFailed: 'Impossible de vérifier la connexion. Réessayez.',
+  oauthAnswerFailed: 'Impossible de transmettre la réponse. Réessayez ou annulez la connexion.',
+  oauthOpenPage: 'Ouvrir la page de vérification',
+  oauthContinue: 'Continuer',
+  oauthBusy: 'Une connexion est déjà en cours dans une autre fenêtre.',
   nav: 'Modèles',
   deepSeekAccount: 'Compte DeepSeek',
   title: 'Modèles',
@@ -895,6 +960,19 @@ export const fr = {
 
 /** German dictionary, checked against the English keys. */
 export const de = {
+  oauthTitle: 'Kontoanmeldung (OAuth)',
+  oauthSignIn: 'Anmelden',
+  oauthSignInAgain: 'Erneut anmelden',
+  oauthSignedIn: 'Angemeldet. Die Zugangsdaten sind auf dem Host gespeichert.',
+  oauthWaiting: 'Warten auf die Anmeldung…',
+  oauthCancel: 'Anmeldung abbrechen',
+  oauthCancelled: 'Anmeldung abgebrochen. Du kannst es erneut versuchen.',
+  oauthFailed: 'Anmeldung fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.',
+  oauthReadFailed: 'Anmeldestatus konnte nicht geprüft werden. Versuche es erneut.',
+  oauthAnswerFailed: 'Antwort konnte nicht gesendet werden. Versuche es erneut oder brich die Anmeldung ab.',
+  oauthOpenPage: 'Bestätigungsseite öffnen',
+  oauthContinue: 'Weiter',
+  oauthBusy: 'In einem anderen Fenster läuft bereits eine Anmeldung.',
   nav: 'Modelle',
   deepSeekAccount: 'DeepSeek-Konto',
   title: 'Modelle',
@@ -1073,6 +1151,19 @@ export const de = {
 
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
+  oauthTitle: 'Вход в аккаунт (OAuth)',
+  oauthSignIn: 'Войти',
+  oauthSignInAgain: 'Войти снова',
+  oauthSignedIn: 'Вход выполнен. Учётные данные сохранены на хосте.',
+  oauthWaiting: 'Ожидание входа…',
+  oauthCancel: 'Отменить вход',
+  oauthCancelled: 'Вход отменён. Можно повторить попытку.',
+  oauthFailed: 'Не удалось войти. Проверьте подключение и повторите попытку.',
+  oauthReadFailed: 'Не удалось проверить состояние входа. Повторите попытку.',
+  oauthAnswerFailed: 'Не удалось отправить ответ. Повторите попытку или отмените вход.',
+  oauthOpenPage: 'Открыть страницу подтверждения',
+  oauthContinue: 'Продолжить',
+  oauthBusy: 'Вход уже выполняется в другом окне.',
   nav: 'Модели',
   deepSeekAccount: 'DeepSeek Аккаунт',
   title: 'Модели',
@@ -1251,6 +1342,19 @@ export const ru = {
 
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
+  oauthTitle: 'Entrada na conta (OAuth)',
+  oauthSignIn: 'Entrar',
+  oauthSignInAgain: 'Entrar novamente',
+  oauthSignedIn: 'Sessão iniciada. A credencial está guardada no host.',
+  oauthWaiting: 'A aguardar o início de sessão…',
+  oauthCancel: 'Cancelar entrada',
+  oauthCancelled: 'Entrada cancelada. Pode tentar novamente.',
+  oauthFailed: 'Não foi possível entrar. Verifique a ligação e tente novamente.',
+  oauthReadFailed: 'Não foi possível verificar a sessão. Tente novamente.',
+  oauthAnswerFailed: 'Não foi possível enviar a resposta. Tente novamente ou cancele a entrada.',
+  oauthOpenPage: 'Abrir página de verificação',
+  oauthContinue: 'Continuar',
+  oauthBusy: 'Já está a iniciar sessão noutra janela.',
   nav: 'Modelos',
   deepSeekAccount: 'DeepSeek Conta',
   title: 'Modelos',

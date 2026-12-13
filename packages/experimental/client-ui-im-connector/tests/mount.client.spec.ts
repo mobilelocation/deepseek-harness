@@ -51,6 +51,12 @@ async function fixture(options: { failChoices?: boolean } = {}) {
         groups: [{ id: 'p', name: 'Provider', models: [{ id: 'm', name: 'Model', description: 'x' }] }] },
     },
     initializeDefaultModel: async () => ({ ok: true, value: undefined }),
+    describeAuthorization: async () => ({ ok: true, value: { available: false, configured: false, inFlight: false } }),
+    authorize: () => ({
+      async *[Symbol.asyncIterator]() { yield { type: 'settled', status: 'cancelled' } as const },
+      send: () => {}, end: () => {}, dispose: () => {},
+    }),
+    answerAuthorization: async () => ({ ok: true, value: undefined }),
   } satisfies Context['remote']['models'])
   ctx.provide('locale', new LocaleRuntime(ctx))
   const selectPanel = vi.fn()

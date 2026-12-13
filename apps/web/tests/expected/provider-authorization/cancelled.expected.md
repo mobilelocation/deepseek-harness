@@ -1,0 +1,4 @@
+- text: Account sign-in (OAuth)
+- status:
+  - paragraph: Sign-in cancelled. You can try again.
+- button "Sign in"

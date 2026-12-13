@@ -127,6 +127,8 @@ Settings gives each provider row a form of its own under the row's id, and the c
 
 ### Sign in to a provider
 
+In Web **Settings → Models**, supported native-authentication routes, including GitHub Copilot and Codex, offer **Sign in** through the existing authorization flows. The directory's `authorizationKey` keeps the sign-in record attached to the catalog provider even when a Loader provider row owns its settings. The [provider guide](../../../docs/user/guide/providers.md#sign-in-with-an-account) describes device verification, questions, cancellation, and saving a new route; no token copying or separate login command is required.
+
 A provider pi-ai ships a login for can be signed into through the harness authorization seam: the flow offers OAuth or an interactive key prompt (a key is typed into pi-ai's own login prompt, not into the settings form), and the resulting credential is stored in the harness credential store at `llm-pi-ai/<provider id>`. The stored sign-in authenticates its route beneath any `apiKeyEnv` override and refreshes itself under the store's cross-process lock; signing out deletes the stored record. A hand-declared route key outside the record grammar — a lowercase hyphenated identifier — cannot be signed into, because a record write for it refuses with `LlmError('UNSTORABLE_PROVIDER_ID')`; such a route authenticates through `apiKeyEnv` or ambient provider settings instead.
 
 ### Resolve the model catalog

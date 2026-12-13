@@ -24,6 +24,13 @@
 
 可编辑的密钥草稿非空时，输入框内显示眼睛按钮。选择**显示密钥**检查当前输入，选择**隐藏密钥**重新遮住输入。修改输入或恢复为只读文字后会重新遮住密钥。原生密码框不提供剪切；可选中草稿后按 Backspace 清空，或显示明文后再剪切。已保存凭据仍保持只写。
 
+<a id="sign-in-with-an-account"></a>
+### 使用账户登录
+
+对于支持账户登录的提供商，例如 `github-copilot` 或 `openai-codex`，请将 API 密钥留空，然后在**账户登录（OAuth）**下选择**登录**。打开验证页面，按要求在那里输入显示的设备代码，并在模型卡片中回答后续问题。**已登录**表示凭证已保存在主机上。添加新提供商时，随后选择**保存**以保留模型配置。无需将令牌复制到 API 密钥字段中。
+
+**取消登录**会停止待完成的流程；关闭编辑器或浏览器连接断开也会取消登录。取消设置草稿不会删除已经保存的凭证。登录失败时可在卡片中重试；连接断开后，请重新打开卡片，检查凭证是否已保存。提供商会复用并刷新已保存的登录。显式设置了 `apiKeyEnv` 的配置会改用该凭据引用；只有路由使用原生认证时才显示账户登录。自定义模型 API 不会获得目录提供商的登录流程。
+
 ## 添加自定义模型 API
 
 对于中转站、公司网关、自建服务器或已安装目录中不存在的提供商，把卡片切换到**自定义模型 API**。提供小写 Provider ID、基础 URL、API 协议、凭据和至少一个模型。**API 协议**必须选网关实际使用的那一种，选择框提供四种：OpenAI Chat Completions、OpenAI Responses、Anthropic Messages 和 Gemini API，在当前 profile 的 `cordis.patch.yml` 中分别存为 `openai-completions`、`openai-responses`、`anthropic-messages` 和 `google-generative-ai`。Gemini API 的基础 URL 包含 API 版本，例如 `https://gateway.example/v1beta`。一个提供商只使用一种协议，网关同时提供两种时需要建两个提供商。

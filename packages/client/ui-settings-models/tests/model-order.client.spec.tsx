@@ -27,7 +27,12 @@ function Editor(props: {
     ? <DeepSeekModelsEditor {...shared} defaultContextWindow={undefined} defaultMaxTokens={undefined} />
     : <ModelListEditor
       {...shared} probe={{ settingsNs: 'llm-pi-ai' }} onBusyChange={() => {}}
-      operations={{ discoverModels: vi.fn(), storeCredential: vi.fn(), removeCredential: vi.fn(), writeSettings: vi.fn() }}
+      operations={{
+        discoverModels: vi.fn(), storeCredential: vi.fn(), removeCredential: vi.fn(), writeSettings: vi.fn(),
+        describeAuthorization: async () => ({ available: false, configured: false, inFlight: false }),
+        async *authorize() { yield { type: 'settled', status: 'cancelled' } },
+        answerAuthorization: async () => false,
+      }}
     />
 }
 

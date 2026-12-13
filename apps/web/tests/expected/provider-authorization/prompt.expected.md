@@ -1,0 +1,8 @@
+- text: Account sign-in (OAuth)
+- status:
+  - paragraph: Waiting for sign-in…
+- text: GitHub Enterprise URL/domain (blank for github.com)
+- textbox "GitHub Enterprise URL/domain (blank for github.com)":
+  - /placeholder: company.ghe.com
+- button "Continue"
+- button "Cancel sign-in"

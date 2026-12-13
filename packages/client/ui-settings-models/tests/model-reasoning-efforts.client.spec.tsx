@@ -281,6 +281,9 @@ describe('reasoning-level validation', () => {
 
 describe('reasoning levels in the model list', () => {
   const operations: ModelsOperations = {
+    describeAuthorization: async () => ({ available: false, configured: false, inFlight: false }),
+    async *authorize() {},
+    answerAuthorization: async () => false,
     discoverModels: () => Promise.resolve({ kind: 'found', models: [] }),
     storeCredential: vi.fn(),
     removeCredential: vi.fn(),

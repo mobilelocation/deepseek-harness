@@ -33,6 +33,8 @@ Mount this package as a Loader entry in a profile that serves browser configurat
 
 `settings.openSettingsDocument()` prepares the provider-owned document and opens it with the native text editor; it accepts no browser-supplied filesystem target.
 
+Provider sign-in resolves a route's adapter-declared `authorizationKey`, never an arbitrary browser-supplied record key. `models.describeAuthorization()` returns OAuth availability, configured grant presence, and in-flight state; stored API keys do not count as OAuth sign-in. `models.authorize()` streams notices, questions, and a confirmed outcome through the existing authorization seam; cancelling or closing the stream withdraws the attempt. Iterator `return()` and `throw()` cancel even while a read is pending and await flow cleanup. `models.answerAuthorization()` accepts a single-use question capability issued only to the initiating stream. Prompt withdrawal retires that capability. Credential records stay on the Host, unsafe notice URL schemes are omitted, and provider or storage failures become fixed `models/authorization-failed` diagnostics without provider error text. Sign-in requires mounted authorization and credential services; unsupported routes report unavailable.
+
 -----
 
 <a id="configuration"></a>

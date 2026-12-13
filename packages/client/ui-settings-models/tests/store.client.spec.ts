@@ -164,6 +164,59 @@ function api(overrides: {
 }
 
 describe('ModelsSettingsStore', () => {
+  it('does not request account status for a key-only catalog provider', async () => {
+    const providers = [...DIRECTORY, {
+      provider: 'key-only', displayName: 'Key only', settingsNs: 'llm-pi-ai', settingsPath: [], active: false,
+      authorizationKey: 'llm-pi-ai/key-only' as never, nativeAuth: { env: ['KEY_ONLY_API_KEY'], oauth: false },
+    }]
+    const { ctx, mirror, face } = api({ providers: async () => ok({ providers }) })
+    let reads = 0
+    Object.assign(face.models, { describeAuthorization: async () => {
+      reads++
+      return remoteOk({ available: false, configured: false, inFlight: false })
+    } })
+    const store = new ModelsSettingsStore(ctx, settingsSchema, mirror)
+    await store.load()
+    expect(reads).toBe(0)
+  })
+
+  it.each(['refused', 'transport'])('retains settings when a provider sign-in status read is %s', async (failure) => {
+    const providers = [...DIRECTORY, {
+      provider: 'github-copilot', displayName: 'GitHub Copilot', settingsNs: 'llm-pi-ai',
+      settingsPath: ['providers', 'github-copilot'], active: true,
+      authorizationKey: 'llm-pi-ai/github-copilot' as never, nativeAuth: { env: [], oauth: true },
+    }]
+    const { ctx, mirror, face } = api({ providers: async () => ok({ providers }) })
+    Object.assign(face.models, { describeAuthorization: async () => {
+      if (failure === 'transport') throw new Error('carrier lost')
+      return remoteFail('sign-in status unavailable')
+    } })
+    const store = new ModelsSettingsStore(ctx, settingsSchema, mirror)
+    await store.load()
+    expect(store.store.getSnapshot().status).toBe('ready')
+    expect(store.store.getSnapshot().rows.find(row => row.entry.provider === 'github-copilot')?.authorization).toBe('failed')
+  })
+
+  it('refreshes stored provider sign-in state through the existing page join', async () => {
+    let configured = false
+    const providers = [...DIRECTORY, {
+      provider: 'github-copilot', displayName: 'GitHub Copilot', settingsNs: 'llm-pi-ai',
+      settingsPath: ['providers', 'github-copilot'], active: true,
+      authorizationKey: 'llm-pi-ai/github-copilot' as never,
+      nativeAuth: { env: [], oauth: true },
+    }]
+    const { ctx, mirror, face } = api({ providers: async () => ok({ providers }) })
+    Object.assign(face.models, { describeAuthorization: async () => remoteOk({ available: true, configured, inFlight: false }) })
+    const store = new ModelsSettingsStore(ctx, settingsSchema, mirror)
+    await store.load()
+    expect(store.store.getSnapshot().rows.find(row => row.entry.provider === 'github-copilot')?.authorization)
+      .toEqual({ available: true, configured: false, inFlight: false })
+    configured = true
+    await store.load()
+    expect(store.store.getSnapshot().rows.find(row => row.entry.provider === 'github-copilot')?.authorization)
+      .toEqual({ available: true, configured: true, inFlight: false })
+  })
+
   it('describes native variables without exposing secret values and respects the 64-reference limit', async () => {
     const providers = Array.from({ length: 65 }, (_, index) => ({
       provider: `fixture-${index}`, displayName: 'fixture', settingsNs: 'llm-pi-ai', settingsPath: ['providers', `fixture-${index}`], active: false,

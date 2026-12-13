@@ -101,6 +101,8 @@ interface EditorTarget extends ProviderIdentity {
   baseURLEnv?: readonly string[]
   /** The route's native authentication (see {@link ProviderEditorProps.nativeAuth}). */
   nativeAuth?: LlmNativeAuth
+  /** Provider sign-in state from the page's credential join. */
+  authorization?: ProviderRow['authorization']
 }
 
 /** A dormant directory row the add card can adopt, with its registered namespace. */
@@ -146,6 +148,7 @@ function renderProviderEditor({ target, row, ...props }: ProviderEditorRenderPro
       {...target.nativeAuth === undefined ? {} : { nativeAuth: target.nativeAuth }}
       {...row.credential === undefined ? {} : { credential: row.credential }}
       {...row.credentialChecks === undefined ? {} : { credentialChecks: row.credentialChecks }}
+      {...row.authorization === undefined ? {} : { authorization: row.authorization }}
       {...props}
     />
   )
@@ -175,6 +178,7 @@ function DraftProviderEditor({ draft, credentialChecks, schema, operations, t, r
       {...draft.target.defaultBaseURL === undefined ? {} : { defaultBaseURL: draft.target.defaultBaseURL }}
       {...draft.target.baseURLEnv === undefined ? {} : { baseURLEnv: draft.target.baseURLEnv }}
       {...draft.target.nativeAuth === undefined ? {} : { nativeAuth: draft.target.nativeAuth }}
+      {...draft.target.authorization === undefined ? {} : { authorization: draft.target.authorization }}
       {...credentialChecks === undefined ? {} : { credentialChecks }}
       t={t}
       readOnly={readOnly}
@@ -263,6 +267,7 @@ function targetOf(row: ProviderRow): EditorTarget {
     ...row.entry.defaultBaseURL === undefined ? {} : { defaultBaseURL: row.entry.defaultBaseURL },
     ...row.entry.baseURLEnv === undefined ? {} : { baseURLEnv: row.entry.baseURLEnv },
     ...row.entry.nativeAuth === undefined ? {} : { nativeAuth: row.entry.nativeAuth },
+    ...row.authorization === undefined ? {} : { authorization: row.authorization },
   }
 }
 

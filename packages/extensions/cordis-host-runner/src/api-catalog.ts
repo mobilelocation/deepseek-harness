@@ -3486,9 +3486,27 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
   },
   {
     key: 'modelController',
-    summary: 'Global model selection API over the LLM registry and the configured Agent default.',
-    description: 'Global model selection API over the LLM registry and the configured Agent default.',
+    summary: 'Model configuration API over the live registry, Agent default, and provider authorization seam.',
+    description: 'Model configuration API over the live registry, Agent default, and provider authorization seam.',
     methods: [
+      {
+        signature: '@Remote async describeAuthorization(provider: string): Promise<ProviderAuthorizationInfo>',
+        description: 'Read a provider\'s sign-in availability and configured grant presence without exposing its record.',
+        parameters: [{ name: 'provider', description: 'adapter-declared provider route.' }],
+        returns: 'safe OAuth state; unsupported routes report unavailable.',
+      },
+      {
+        signature: '@Remote({ mode: \'stream\' }) authorize(provider: string, signal: AbortSignal): AsyncIterable<ProviderAuthorizationFrame>',
+        description: 'Sign into a provider through its registered OAuth flow; disconnecting or closing cancels the attempt. Iterator return and throw abort pending reads immediately, then await flow cleanup. Updates retain at most one notice and one question; withdrawal retires its answer capability. Provider failures return fixed safe diagnostics, never provider error payloads.',
+        parameters: [{ name: 'provider', description: 'adapter-declared provider route, never an arbitrary credential key.' }, { name: 'signal', description: 'caller and transport lifetime.' }],
+        returns: 'interaction updates followed by confirmed authorization or cancellation.',
+      },
+      {
+        signature: '@Remote answerAuthorization(id: ProviderAuthorizationPromptId, answer: string): void',
+        description: 'Answer one active sign-in question using its single-use capability; invalid choices do not consume it.',
+        parameters: [{ name: 'id', description: 'unpredictable capability received by the initiating stream.' }, { name: 'answer', description: 'typed value or option id; never returned or logged.' }],
+        throws: ['RemoteError when the question has ended or the answer is invalid.'],
+      },
       {
         signature: '@Remote async initializeDefaultModel(): Promise<void>',
         description: 'Make the default an account model after login when no provider API key is configured. A saved default naming a listed account model is retained with its reasoning effort.',
@@ -10283,7 +10301,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'LlmConfigurableProvider',
-    declaration: 'export interface LlmConfigurableProvider {\n    provider: string;\n    displayName: string;\n    settingsNs: string;\n    settingsPath: readonly string[];\n    declared?: boolean;\n    defaultBaseURL?: string;\n    baseURLEnv?: readonly string[];\n    nativeAuth?: LlmNativeAuth;\n    error?: string;\n}',
+    declaration: 'export interface LlmConfigurableProvider {\n    authorizationKey?: import(\'@deepseek-ai/dsh-credentials/types\').CredentialKey;\n    provider: string;\n    displayName: string;\n    settingsNs: string;\n    settingsPath: readonly string[];\n    declared?: boolean;\n    defaultBaseURL?: string;\n    baseURLEnv?: readonly string[];\n    nativeAuth?: LlmNativeAuth;\n    error?: string;\n}',
   },
   {
     name: 'LlmDiscoveredModel',
@@ -11288,6 +11306,22 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'PromptSubmitResult',
     declaration: 'export type PromptSubmitResult = {\n    text: string;\n    context?: readonly string[];\n    drop?: undefined;\n} | {\n    drop: string;\n    text?: undefined;\n    context?: undefined;\n};',
+  },
+  {
+    name: 'ProviderAuthorizationFrame',
+    declaration: 'export type ProviderAuthorizationFrame = {\n    readonly type: \'update\';\n    readonly notice?: {\n        readonly message: string;\n        readonly url?: string;\n        readonly code?: string;\n    };\n    readonly prompt?: ProviderAuthorizationPrompt;\n} | {\n    readonly type: \'settled\';\n    readonly status: \'authorized\' | \'cancelled\';\n};',
+  },
+  {
+    name: 'ProviderAuthorizationInfo',
+    declaration: 'export interface ProviderAuthorizationInfo {\n    readonly available: boolean;\n    readonly configured: boolean;\n    readonly inFlight: boolean;\n}',
+  },
+  {
+    name: 'ProviderAuthorizationPrompt',
+    declaration: 'export type ProviderAuthorizationPrompt = {\n    readonly id: ProviderAuthorizationPromptId;\n    readonly message: string;\n} & ({\n    readonly kind: \'text\' | \'secret\';\n    readonly placeholder?: string;\n} | {\n    readonly kind: \'select\';\n    readonly options: readonly {\n        readonly id: string;\n        readonly label: string;\n        readonly description?: string;\n    }[];\n});',
+  },
+  {
+    name: 'ProviderAuthorizationPromptId',
+    declaration: 'export type ProviderAuthorizationPromptId = Branded<\'ProviderAuthorizationPromptId\'>;',
   },
   {
     name: 'ProviderRequestId',

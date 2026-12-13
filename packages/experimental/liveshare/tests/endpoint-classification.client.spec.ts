@@ -13,6 +13,11 @@ import { VIEWER_ENDPOINT_CLASSES, assertSameViewerActions } from '../src/endpoin
 const CLASSIFIED = Object.keys(VIEWER_ENDPOINT_CLASSES)
 
 describe('viewer endpoint classification', () => {
+  it.each(['models/describeAuthorization', 'models/authorize', 'models/answerAuthorization'])(
+    'keeps provider account operation %s owner-only',
+    (endpoint) => { expect(Reflect.get(VIEWER_ENDPOINT_CLASSES, endpoint)).toBe('owner-only') },
+  )
+
   it('exports the compiled classification without changing its keys', () => {
     expect(Object.keys(COMPLETE_VIEWER_ENDPOINT_CLASSES)).toEqual(CLASSIFIED)
   })

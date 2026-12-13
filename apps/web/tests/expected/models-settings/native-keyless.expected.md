@@ -59,6 +59,9 @@
       - option "xiaomi-token-plan-sgp"
       - option "zai"
       - option "zai-coding-cn"
+    - text: 账户登录（OAuth）
+    - status
+    - button "登录"
     - region "模型":
       - button "模型" [expanded]
       - button "获取可用模型"

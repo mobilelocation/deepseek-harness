@@ -9,6 +9,7 @@ import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type {
   LlmDiscoveredModel, LlmModelDiscoveryRequest,
   SettingsNamespaceView, SettingsPathOpView,
+  ProviderAuthorizationFrame, ProviderAuthorizationInfo, ProviderAuthorizationPromptId,
 } from '@deepseek-ai/dsh-api-remotes/client'
 
 /** What one namespace write answered. */
@@ -31,7 +32,7 @@ export type ModelDiscoveryOutcome =
   | { readonly kind: 'refused'; readonly message: string }
 
 /** The Host operations the Models page and its cards invoke. */
-export interface ModelsOperations {
+export interface ModelsOperations extends ModelsAuthorizationOperations {
   /**
    * Store one credential literal under its reference.
    * @param ref - credential reference name.
@@ -67,6 +68,30 @@ export interface ModelsOperations {
   discoverModels(settingsNs: string, request: LlmModelDiscoveryRequest): Promise<ModelDiscoveryOutcome>
 }
 
+/** Host callbacks used only by the provider sign-in interaction. */
+export interface ModelsAuthorizationOperations {
+  /**
+   * Read safe sign-in state for a route.
+   * @param provider - provider route id.
+   * @returns state, or undefined if the read failed.
+   */
+  describeAuthorization(provider: string): Promise<ProviderAuthorizationInfo | undefined>
+  /**
+   * Start one non-reconnecting OAuth attempt; cancellation closes its interaction.
+   * @param provider - provider route id.
+   * @param signal - interaction lifetime.
+   * @returns safe notices, questions, and the confirmed outcome.
+   */
+  authorize(provider: string, signal: AbortSignal): AsyncIterable<ProviderAuthorizationFrame>
+  /**
+   * Submit one answer without retaining or returning it.
+   * @param id - single-use question capability.
+   * @param answer - typed text or selected option id.
+   * @returns whether the Host accepted it.
+   */
+  answerAuthorization(id: ProviderAuthorizationPromptId, answer: string): Promise<boolean>
+}
+
 /**
  * Bind the page's Host operations to the plugin's own Remote namespaces.
  * @param ctx - the page plugin's context, which declares `remote.credentials`,
@@ -75,6 +100,12 @@ export interface ModelsOperations {
  */
 export function createModelsOperations(ctx: ClientContext): ModelsOperations {
   return {
+    describeAuthorization: async (provider) => {
+      const response = await ctx.remote.models.describeAuthorization(provider)
+      return response.ok ? response.value : undefined
+    },
+    authorize: (provider, signal) => ctx.remote.models.authorize(provider, signal),
+    answerAuthorization: async (id, answer) => (await ctx.remote.models.answerAuthorization(id, answer)).ok,
     storeCredential: async (ref, value) => {
       const response = await ctx.remote.credentials.set(ref, value)
       return response.ok ? undefined : response.error.message

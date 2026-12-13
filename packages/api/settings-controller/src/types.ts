@@ -8,9 +8,44 @@
  */
 
 import type { LlmModelBadge } from '@deepseek-ai/dsh-llm/types'
+import type { Branded } from '@deepseek-ai/dsh-brand'
+
+/** Unpredictable, single-use capability for answering one active sign-in question. */
+export type ProviderAuthorizationPromptId = Branded<'ProviderAuthorizationPromptId'>
+
+/** Sign-in availability and stored credential presence, never credential contents. */
+export interface ProviderAuthorizationInfo {
+  readonly available: boolean
+  readonly configured: boolean
+  readonly inFlight: boolean
+}
+
+/** One question from the provider, with no Host cancellation objects. */
+export type ProviderAuthorizationPrompt = {
+  readonly id: ProviderAuthorizationPromptId
+  readonly message: string
+} & ({
+  readonly kind: 'text' | 'secret'
+  readonly placeholder?: string
+} | {
+  readonly kind: 'select'
+  readonly options: readonly { readonly id: string; readonly label: string; readonly description?: string }[]
+})
+
+/** Coalesced interaction state or the confirmed outcome of one sign-in stream. */
+export type ProviderAuthorizationFrame = {
+  readonly type: 'update'
+  readonly notice?: { readonly message: string; readonly url?: string; readonly code?: string }
+  readonly prompt?: ProviderAuthorizationPrompt
+} | {
+  readonly type: 'settled'
+  readonly status: 'authorized' | 'cancelled'
+}
 
 declare module '@deepseek-ai/dsh-typert-protocol' {
   interface RemoteErrorDetailsMap {
+    /** Sign-in failed; the diagnostic intentionally excludes provider error text and credentials. */
+    'models/authorization-failed': { readonly reason: 'unavailable' | 'failed' | 'invalid-answer' }
     /**
      * Every seam refusal that is not a stale write: an unregistered or malformed
      * namespace, a read-only provider, schema validation, storage.

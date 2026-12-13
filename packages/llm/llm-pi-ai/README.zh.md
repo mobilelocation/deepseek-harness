@@ -127,6 +127,8 @@ Settings 以条目 id 为每个提供方条目提供独立表单；对由 home p
 
 ### 登录提供方
 
+在 Web **设置 → 模型**中，包括 GitHub Copilot 和 Codex 在内、支持原生认证的路由会通过现有授权流程提供**登录**。目录的 `authorizationKey` 将登录记录绑定到目录提供方，即使其设置由 Loader 提供方条目持有，也不会改变该绑定。[提供商指南](../../../docs/user/guide/providers.zh.md#sign-in-with-an-account)介绍设备验证、问题、取消和新路由保存；无需复制令牌或使用单独的登录命令。
+
 pi-ai 提供登录的提供方可以通过 harness 授权 seam 登录：流程提供 OAuth 或交互式密钥提示（密钥键入 pi-ai 自己的登录提示，而非设置表单），得到的凭据存储在 harness 凭据存储的 `llm-pi-ai/<provider id>` 记录中。存储的登录在其路由的 `apiKeyEnv` 覆盖之下完成认证，并在存储的跨进程锁下自行刷新；退出登录即删除存储记录。落在记录文法之外——小写连字符标识符——的手工声明路由键无法登录，因为对它的记录写入会以 `LlmError('UNSTORABLE_PROVIDER_ID')` 拒绝；这类路由改用 `apiKeyEnv` 或提供方 ambient 设置认证。
 
 ### 解析模型目录

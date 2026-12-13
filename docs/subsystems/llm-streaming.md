@@ -488,6 +488,8 @@ Adapter plugins additionally declare which routes *could* run through `registerC
  * provider alongside its live/dormant state.
  */
 interface LlmConfigurableProvider {
+  /** Credential record whose registered authorization flow signs into this route; absent when no flow is offered. */
+  authorizationKey?: import('@deepseek-ai/dsh-credentials/types').CredentialKey
   /** Provider route key this entry activates when configured. */
   provider: string
   /** Human-readable provider name for configuration surfaces. */

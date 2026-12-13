@@ -119,6 +119,9 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'job/kill': 'owner-only', // owner background jobs
   'session/create': 'owner-only', // owner creates a Session
   'models/initializeDefaultModel': 'owner-only', // owner initializes the deployment default model
+  'models/describeAuthorization': 'owner-only', // owner inspects provider account credentials
+  'models/authorize': 'owner-only', // owner signs into a model provider
+  'models/answerAuthorization': 'owner-only', // owner answers a provider sign-in question
   'desktopFiles/open': 'owner-only', // owner opens or reveals a Host path on the desktop
   'session/search': 'owner-only', // owner searches across Sessions
   'session/selectModel': 'owner-only', // owner selects a Session model

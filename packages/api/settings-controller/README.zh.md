@@ -33,6 +33,8 @@ kind: "package-reference"
 
 `settings.openSettingsDocument()` 准备提供方持有的文档，并用原生文本编辑器打开；该方法不接受浏览器提供的文件系统目标。
 
+提供方登录会解析路由的适配器所声明的 `authorizationKey`，不接受浏览器提供任意记录键。`models.describeAuthorization()` 返回 OAuth 可用性、是否存在已配置的 grant 记录及流程是否正在进行；已存储的 API key 不算作 OAuth 登录。`models.authorize()` 经现有授权 seam 流式发送通知、问题和已确认的结果；取消或关闭流会撤回本次尝试。即使读取尚未完成，迭代器的 `return()` 和 `throw()` 也会取消尝试，并等待流程清理完成。`models.answerAuthorization()` 接受仅发送给发起流的单次问题能力标识；问题被撤回后，该标识即失效。凭证记录始终留在 Host，不安全的通知 URL 协议会被省略，提供方或存储失败会转换为固定的 `models/authorization-failed` 诊断，不包含提供方错误文本。登录要求挂载授权与凭据服务；不支持的路由会报告不可用。
+
 -----
 
 <a id="configuration"></a>

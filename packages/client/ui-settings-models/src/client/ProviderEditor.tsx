@@ -46,9 +46,11 @@ import { useInvalidFocus } from './useInvalidFocus.ts'
 import { protocolLabel } from './protocol-label.ts'
 import { protocolNeedsKey, protocolReasoningLevels } from './protocol-rules.ts'
 import type { ModelsOperations } from './operations.ts'
+import type { ProviderRow } from './store.ts'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
 import type { en } from './locales.ts'
 import { ApiKeyInput } from './ApiKeyInput.tsx'
+import { ProviderSignIn } from './ProviderSignIn.tsx'
 import { ModelsGuideLink } from './ModelsGuideLink.tsx'
 import { RetryPolicyEditor, retryPolicyDefaults, retryPolicyFailure } from './RetryPolicyEditor.tsx'
 import styles from './ModelsSection.module.css'
@@ -101,6 +103,8 @@ export interface ProviderEditorProps {
   baseURLEnv?: readonly string[]
   /** Authentication the route performs when its profile names no credential reference; absent when the adapter reports none. */
   nativeAuth?: LlmNativeAuth
+  /** Stored OAuth state joined by the page; absent when no sign-in route was declared. */
+  authorization?: ProviderRow['authorization']
   /** Redacted state of the profile's named credential reference, from the page snapshot. */
   credential?: CredentialInfo
   /** Redacted checks for the profile's named reference or the provider's native variables. */
@@ -226,8 +230,13 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   const keyRemoval = typeof keyDraft === 'object' ? keyDraft : undefined
   const [busy, setBusy] = useState(false)
   const [listBusy, setListBusy] = useState(false)
+  const [authorizationBusy, setAuthorizationBusy] = useState(false)
   const { onBusyChange, onClose } = props
   useEffect(() => { onBusyChange?.(busy || listBusy) }, [busy, listBusy, onBusyChange])
+  const authorizationBusyChanged = useCallback((active: boolean): void => {
+    setAuthorizationBusy(active)
+    onBusyChange?.(busy || listBusy || active)
+  }, [busy, listBusy, onBusyChange])
   const [failure, setFailure] = useState<SaveFailure | undefined>(undefined)
   const [customizedOpen, setCustomizedOpen] = useState(false)
   /** Refused saves so far, and whether the last one found the required key missing. */
@@ -243,7 +252,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   const root = useMemo(() => schema.rehydrate(namespace.schema), [namespace.schema, schema])
   const node = useMemo(() => schema.nodeAtPath(root, settingsPath), [root, schema, settingsPath])
   const fallback = schema.getPath(namespace.value, settingsPath)
-  const disabled = props.readOnly || busy
+  const disabled = props.readOnly || busy || authorizationBusy
   const adapterNs = props.adapterNs ?? namespace.ns
   const layout = layoutOf(adapterNs)
   const keyRef = refFor(schema, namespace, settingsPath, props.provider)
@@ -420,6 +429,8 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     ? stringAt(schema.getPath(namespace.base, settingsPath), 'apiKeyEnv')
     : stringAt(fallback, 'apiKeyEnv')
   const nativeAuth = namedRef === undefined ? props.nativeAuth : undefined
+  const accountSignedIn = nativeAuth?.oauth === true
+    && typeof props.authorization === 'object' && props.authorization.configured
   // Display method-neutral references without changing the adapter's lookup.
   const authRefs = namedRef === undefined
     ? (nativeAuth?.env ?? []).filter(ref => !endpointEnv.includes(ref)) : [namedRef]
@@ -436,7 +447,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   // No hint accompanies a saved key, a typed draft, or a staged removal: `credentials.describe` reports
   // only the source in effect, so the environment status behind the saved key is unknown until Apply.
   // The hint reports the environment fallback, or a removal that completed before its settings write failed.
-  const credentialHint = props.credentialRequired === true || keyText.length > 0
+  const credentialHint = accountSignedIn || props.credentialRequired === true || keyText.length > 0
     ? undefined
     : keyRemoval !== undefined ? keyRemoval.removed === true ? t('keyRemoveApplied') : undefined
       : keyHint === undefined || savedCredential ? undefined
@@ -535,6 +546,9 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     }
     return (
       <>
+        {nativeAuth?.oauth === true && props.authorization !== undefined && <ProviderSignIn
+          provider={props.provider} info={props.authorization} operations={operations}
+          t={t} disabled={disabled || listBusy} onBusyChange={authorizationBusyChanged} />}
         {!keylessNativeAuth
           && <div className={styles['field']}>
             <span className={styles['fieldLabel']}>

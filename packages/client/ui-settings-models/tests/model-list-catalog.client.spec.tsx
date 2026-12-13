@@ -10,6 +10,9 @@ afterEach(cleanup)
 
 function operations(discoverModels: ModelsOperations['discoverModels']): ModelsOperations {
   return {
+    describeAuthorization: async () => ({ available: false, configured: false, inFlight: false }),
+    async *authorize() {},
+    answerAuthorization: async () => false,
     discoverModels,
     storeCredential: vi.fn(),
     removeCredential: vi.fn(),

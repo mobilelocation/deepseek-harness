@@ -1,0 +1,4 @@
+- text: Account sign-in (OAuth)
+- status:
+  - paragraph: Signed in. The credential is saved on the host.
+- button "Sign in again"

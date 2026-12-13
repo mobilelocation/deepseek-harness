@@ -7,6 +7,7 @@ import * as LlmPiAi from '@deepseek-ai/dsh-llm-pi-ai'
 import * as ProviderRow from '@deepseek-ai/dsh-llm-pi-ai/provider'
 import type { PiAiProviderRegistration } from '@deepseek-ai/dsh-llm-pi-ai'
 import { PiAiProviderRegistry, type PiAiRowRoutes } from '../src/registry.ts'
+import * as Catalog from '../src/catalog.ts'
 
 class StubAdapter extends LlmAdapter {
   override async * stream(): AsyncIterable<never> {
@@ -60,6 +61,31 @@ const address = (ctx: Context, provider: string): string | undefined => {
 const gateway = { api: 'openai-completions', baseURL: 'https://acme.test/v1', models: [{ id: 'm' }] }
 
 describe('a provider row', () => {
+  it('does not advertise a credential record for a catalog id outside the record grammar', async () => {
+    const ctx = await runtime()
+    const catalogProvider = Catalog.catalogProvider
+    const installed = catalogProvider('openai')!
+    vi.spyOn(Catalog, 'catalogProvider').mockImplementation((provider) => {
+      if (provider === 'Uppercase') return { ...installed, id: 'Uppercase' }
+      return catalogProvider(provider)
+    })
+    await ctx.plugin(LlmPiAi, { providers: { Uppercase: gateway } })
+    const entry = ctx.llm.listConfigurableProviders().find(row => row.provider === 'Uppercase')
+    expect(entry?.declared).toBe(false)
+    expect(entry?.authorizationKey).toBeUndefined()
+  })
+
+  it('keeps the catalog authorization record when a Loader row owns the settings address', async () => {
+    const ctx = await runtime()
+    const { row } = await loaded(ctx)
+    await row('my-copilot', 'github-copilot', {})
+    expect(ctx.llm.listConfigurableProviders().find(entry => entry.provider === 'github-copilot')).toMatchObject({
+      settingsNs: 'my-copilot', settingsPath: [], authorizationKey: 'llm-pi-ai/github-copilot',
+    })
+    expect(ctx.llm.listConfigurableProviders().find(entry => entry.provider === 'openai-codex')?.authorizationKey)
+      .toBe('llm-pi-ai/openai-codex')
+  })
+
   it('waits for the adapter row, then registers its route and withdraws it when the row is disposed', async () => {
     const ctx = await runtime()
     const row = ctx.plugin(ProviderRow, { provider: 'acme', ...gateway })

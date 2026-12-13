@@ -63,6 +63,9 @@ function piAiNamespace(): SettingsNamespaceView {
 function mount(namespace: SettingsNamespaceView, settingsPath: string[] = []) {
   const writeSettings = vi.fn<ModelsOperations['writeSettings']>(() => Promise.resolve({ kind: 'written', view: namespace }))
   const operations: ModelsOperations = {
+    describeAuthorization: async () => ({ available: false, configured: false, inFlight: false }),
+    async *authorize() {},
+    answerAuthorization: async () => false,
     storeCredential: vi.fn(() => Promise.resolve(undefined)),
     removeCredential: vi.fn(() => Promise.resolve(undefined)),
     writeSettings,

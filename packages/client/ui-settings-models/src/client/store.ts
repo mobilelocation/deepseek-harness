@@ -10,6 +10,7 @@
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type {
   CredentialInfo, LlmConfigurableProvider, LlmNativeAuth, LlmProviderInfo, SettingsNamespaceView,
+  ProviderAuthorizationInfo,
 } from '@deepseek-ai/dsh-api-remotes/client'
 import type { SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
@@ -108,6 +109,8 @@ export function joinProviderDirectory(
 
 /** One provider row the page renders. */
 export interface ProviderRow {
+  /** Stored OAuth state for a declared sign-in route; failed reads retain an actionable distinction. */
+  authorization?: ProviderAuthorizationInfo | 'failed'
   /** Account route has usable credentials for the configured inference origin. */
   accountAvailable?: boolean
   /** The directory entry (route id, display name, settings address, live state). */
@@ -301,6 +304,17 @@ export class ModelsSettingsStore {
         credential: undefined,
       }
     })
+    await Promise.all(rows.map(async (row) => {
+      const declaration = declared.value.find(entry => entry.provider === row.entry.provider)
+      if (declaration?.authorizationKey === undefined || declaration.nativeAuth?.oauth !== true) return
+      try {
+        const response = await this.ctx.remote.models.describeAuthorization(row.entry.provider)
+        row.authorization = response.ok ? response.value : 'failed'
+      } catch (_error) {
+        // Sign-in status is enrichment; a carrier failure must not discard editable settings.
+        row.authorization = 'failed'
+      }
+    }))
     if (rows.some(row => row.entry.provider === 'deepseek-account')) {
       const catalog = await this.ctx.remote.models.catalog()
       for (const row of rows) {

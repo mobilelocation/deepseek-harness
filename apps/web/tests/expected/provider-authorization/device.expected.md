@@ -1,0 +1,9 @@
+- text: Account sign-in (OAuth)
+- status:
+  - paragraph: Waiting for sign-in…
+  - paragraph: Enter this code on the verification page to finish signing in.
+  - paragraph:
+    - code: TEST-ONLY
+  - link "Open verification page":
+    - /url: https://github.com/login/device
+- button "Cancel sign-in"

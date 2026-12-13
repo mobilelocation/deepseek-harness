@@ -24,6 +24,13 @@ A saved key appears as read-only text: its masked preview, followed by the **Rep
 
 An editable, nonempty key draft has an eye button. Select **Show secret** to check what you typed, and **Hide secret** to mask it again. Changing the input or returning to read-only text masks it again. Native password fields do not offer cut; select the draft and press Backspace to erase it, or reveal it before cutting. Stored credentials remain write-only.
 
+<a id="sign-in-with-an-account"></a>
+### Sign in with an account
+
+For a provider with a supported account login, such as `github-copilot` or `openai-codex`, leave the API key blank and choose **Sign in** under **Account sign-in (OAuth)**. Open the verification page, enter the displayed device code there if requested, and complete any questions in the Models card. **Signed in** confirms that the credential was saved on the host. For a provider you are adding, choose **Save** afterward to keep its model configuration. No token needs to be copied into an API-key field.
+
+**Cancel sign-in** stops the pending attempt; closing the editor or losing the browser connection also cancels it. A credential already saved is not removed by cancelling the settings draft. If sign-in fails, retry from the card; after a connection loss, reopen it to check whether the credential was saved. The saved sign-in is reused and refreshed by the provider. A profile that explicitly sets `apiKeyEnv` uses that credential reference instead; account sign-in is shown only when the route uses native authentication. Custom model APIs do not acquire a catalog provider's login flow.
+
 ## Add a custom model API
 
 Switch the card to **Custom model API** for a relay, a company gateway, a self-hosted server, or any provider absent from the installed catalog. Supply a lowercase Provider ID, base URL, API protocol, credential, and at least one model. The **API protocol** must be the one your gateway speaks, and the picker offers four: OpenAI Chat Completions, OpenAI Responses, Anthropic Messages, and Gemini API, stored in the active profile's `cordis.patch.yml` as `openai-completions`, `openai-responses`, `anthropic-messages`, and `google-generative-ai`. A Gemini API base URL includes the API version, such as `https://gateway.example/v1beta`. A provider speaks one protocol, so a gateway that serves two needs two providers.

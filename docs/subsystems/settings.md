@@ -18,6 +18,10 @@ A form namespace is the local id of a uniquely addressed entry in the active pro
 
 `ModelCatalog` is the Host-generation model directory returned by `models/catalog`: it carries the deployment default, routable provider ids, successful provider groups, and isolated provider failures. It is not derived from one Session and remains separate from Session projections.
 
+## Provider sign-in
+
+`ProviderAuthorizationInfo` reports OAuth availability, stored credential presence, and whether an attempt is running for an adapter-declared route. The route's `authorizationKey` selects its registered flow; the browser cannot select a credential record directly. `ProviderAuthorizationFrame` replaces the current notice and question on each `update`, then reports `settled` with `authorized` or `cancelled`. A question carries a single-use branded `ProviderAuthorizationPromptId`, a text, secret, or select kind, and its display fields; only the initiating stream receives the capability to answer it. A provider can withdraw a question without ending sign-in. Stream closure and Host disposal withdraw the attempt and retire its questions. A confirmed credential commit is independent of saving the provider's settings. Provider failures use fixed safe diagnostics rather than forwarding credentials or provider error payloads; the [source types](../../packages/api/settings-controller/src/types.ts) own the wire fields.
+
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 
 <a id="cordis-surface"></a>
@@ -30,9 +34,35 @@ Generated from source by `scripts/gen-cordis-catalog.ts` (verified fresh by `pnp
 
 ### `ctx.modelController` — `ModelController`
 
-Global model selection API over the LLM registry and the configured Agent default.
+Model configuration API over the live registry, Agent default, and provider authorization seam.
 
 ```ts cordis-catalog
+/**
+ * Read a provider's sign-in availability and configured grant presence without exposing its record.
+ * @param provider - adapter-declared provider route.
+ * @returns safe OAuth state; unsupported routes report unavailable.
+ */
+@Remote async describeAuthorization(provider: string): Promise<ProviderAuthorizationInfo>
+
+/**
+ * Sign into a provider through its registered OAuth flow; disconnecting or closing cancels the attempt.
+ * Iterator return and throw abort pending reads immediately, then await flow cleanup.
+ * Updates retain at most one notice and one question; withdrawal retires its answer capability.
+ * Provider failures return fixed safe diagnostics, never provider error payloads.
+ * @param provider - adapter-declared provider route, never an arbitrary credential key.
+ * @param signal - caller and transport lifetime.
+ * @returns interaction updates followed by confirmed authorization or cancellation.
+ */
+@Remote({ mode: 'stream' }) authorize(provider: string, signal: AbortSignal): AsyncIterable<ProviderAuthorizationFrame>
+
+/**
+ * Answer one active sign-in question using its single-use capability; invalid choices do not consume it.
+ * @param id - unpredictable capability received by the initiating stream.
+ * @param answer - typed value or option id; never returned or logged.
+ * @throws RemoteError when the question has ended or the answer is invalid.
+ */
+@Remote answerAuthorization(id: ProviderAuthorizationPromptId, answer: string): void
+
 /**
  * Make the default an account model after login when no provider API key is configured.
  * A saved default naming a listed account model is retained with its reasoning effort.
